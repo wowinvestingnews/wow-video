@@ -1,0 +1,22 @@
+name: Video maken
+on:
+  repository_dispatch:
+    types: [video]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "render_jobs id in Supabase"
+        required: true
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg installeren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Video maken en uploaden
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          JOB_ID: ${{ github.event.client_payload.job || inputs.job }}
+        run: python3 render.py

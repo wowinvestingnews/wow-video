@@ -1,0 +1,24 @@
+name: Europese jaarcijfers laden
+on:
+  schedule:
+    - cron: "17 3 * * *"   # elke nacht nieuwe ESEF-verslagen ophalen
+  repository_dispatch:
+    types: [eu-laden]
+  workflow_dispatch:
+    inputs:
+      max_filings:
+        description: "Maximaal aantal verslagen in deze run"
+        default: "1500"
+concurrency: eu-laden
+jobs:
+  laden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verslagen ophalen en cijfers opslaan
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MAX_FILINGS: ${{ inputs.max_filings || github.event.client_payload.max_filings || '30000' }}
+          MAX_MINUTEN: "320"
+        run: python3 eu_laden.py
