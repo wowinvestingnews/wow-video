@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 UA={'User-Agent':'WoWInvesting/1.0 (https://wow-investing.com; wow.investing.news@gmail.com)'}
 try: F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',20)
 except Exception: F=None
-K,B,H=5,420,760
+K,B,H=1,1210,690
 for naam,o in json.load(open('lijst.json')).items():
     rij=-(-len(o)//K); vel=Image.new('RGB',(K*B,rij*H),'white'); dr=ImageDraw.Draw(vel)
     for i,(nr,u) in enumerate(o):
