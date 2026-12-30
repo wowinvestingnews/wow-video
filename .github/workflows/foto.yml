@@ -1,0 +1,17 @@
+name: Foto's zoeken
+on:
+  push:
+    branches: [foto-check]
+    paths: [lijst.json]
+permissions:
+  contents: write
+jobs:
+  zoek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python3 vel.py
+      - run: |
+          git config user.name foto-check && git config user.email foto@users.noreply.github.com
+          git add -A && git commit -qm "Contactvellen" && git push
