@@ -13,8 +13,15 @@ def info(p):
     i=p['imageinfo'][0]; m=i.get('extmetadata',{}); g=lambda k:kaal(m.get(k,{}).get('value'))
     return dict(titel=p['title'],w=i['width'],h=i['height'],mime=i['mime'],klein=i.get('thumburl'),pagina=i['descriptionurl'],lic=g('LicenseShortName'),maker=g('Artist')[:90],keur=g('Assessments'),tekst=g('ImageDescription')[:160])
 def vraag(**q):
-    r=haal(API+urllib.parse.urlencode(dict(action='query',format='json',prop='imageinfo',iiprop='url|size|mime|extmetadata',iiextmetadatafilter='LicenseShortName|Artist|ImageDescription|Assessments',**q)))
-    return list((json.loads(r) if r else {}).get('query',{}).get('pages',{}).values())
+    # Commons antwoordt soms met een foutmelding (te druk): dan rustig wachten en opnieuw vragen
+    for k in range(6):
+        r=haal(API+urllib.parse.urlencode(dict(action='query',format='json',prop='imageinfo',iiprop='url|size|mime|extmetadata',iiextmetadatafilter='LicenseShortName|Artist|ImageDescription|Assessments',**q)))
+        d=json.loads(r) if r else {}
+        if d.get('query'): return list(d['query'].get('pages',{}).values())
+        e=d.get('error') or d.get('warnings'); print('leeg antwoord',k,json.dumps(e)[:160] if e else 'geen resultaten',q.get('gsrsearch') or q.get('titles'))
+        if not d.get('error') and r: return []
+        time.sleep(8+7*k)
+    return []
 def draai(d):
     try: F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22)
     except Exception: F=None
@@ -28,7 +35,7 @@ def draai(d):
                 x=info(p); r=x['w']/max(1,x['h'])
                 if x['mime']!='image/jpeg' or x['w']<1700 or not 1.25<=r<=2.6 or not re.match(r'(CC0|Public domain|CC BY)',x['lic'],re.I): continue
                 x['rang']=p.get('index',99)-(25 if 'featured' in x['keur'] else 12 if 'quality' in x['keur'] else 0); c.setdefault(x['titel'],x)
-            time.sleep(1)
+            time.sleep(3)
         o=sorted(c.values(),key=lambda x:x['rang'])[:16]; meta[onderwerp]=o
         rij=-(-len(o)//4); vel=Image.new('RGB',(4*486,max(1,rij)*330),'white'); dr=ImageDraw.Draw(vel)
         for i,x in enumerate(o):
