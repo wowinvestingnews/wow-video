@@ -41,7 +41,7 @@ def draai(d):
         c={}
         for z in zoek:
             if TIJD()>330: print('tijd op'); break
-            for p in vraag(generator='search',gsrsearch=z+' filetype:bitmap',gsrnamespace=6,gsrlimit=30,iiurlwidth=500):
+            for p in (vraag(generator='categorymembers',gcmtitle=z,gcmtype='file',gcmlimit=50,iiurlwidth=500) if z.startswith('Category:') else vraag(generator='search',gsrsearch=z+' filetype:bitmap',gsrnamespace=6,gsrlimit=30,iiurlwidth=500)):
                 if 'imageinfo' not in p: continue
                 x=info(p); r=x['w']/max(1,x['h'])
                 if x['mime']!='image/jpeg' or x['w']<1700 or not 1.25<=r<=2.6 or not re.match(r'(CC0|Public domain|CC BY)',x['lic'],re.I): continue
