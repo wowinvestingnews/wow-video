@@ -1,3 +1,7 @@
+import json as _j, sys as _s
+_d=_j.load(open('lijst.json'))
+if '_quiz' in _d or '_haal' in _d:
+    import quizfoto; quizfoto.draai(_d); _s.exit(0)
 import io, json, time, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 UA={'User-Agent':'WoWInvesting/1.0 (https://wow-investing.com; wow.investing.news@gmail.com)'}
