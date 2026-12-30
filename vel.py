@@ -1,11 +1,15 @@
-import io, json, urllib.request
-from PIL import Image, ImageDraw
-UA={'User-Agent':'WoWInvesting/1.0 (https://wow-investing.com)'}
+import io, json, time, urllib.request
+from PIL import Image, ImageDraw, ImageFont
+UA={'User-Agent':'WoWInvesting/1.0 (https://wow-investing.com; wow.investing.news@gmail.com)'}
+try: F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',20)
+except Exception: F=None
+K,B,H=6,330,250
 for naam,o in json.load(open('lijst.json')).items():
-    us,kol,bw,bh=o['urls'],o.get('kol',4),o.get('b',400),o.get('h',300)
-    rij=-(-len(us)//kol); vel=Image.new('RGB',(kol*bw,rij*bh),'white'); dr=ImageDraw.Draw(vel)
-    for i,u in enumerate(us):
+    rij=-(-len(o)//K); vel=Image.new('RGB',(K*B,rij*H),'white'); dr=ImageDraw.Draw(vel)
+    for i,(nr,u) in enumerate(o):
+        px,py=(i%K)*B+3,(i//K)*H+3
         try:
-            im=Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read())).convert('RGB'); m=im.size; im.thumbnail((bw-8,bh-24)); px,py=(i%kol)*bw+4,(i//kol)*bh+4; vel.paste(im,(px,py)); dr.text((px,py+bh-20),f"{i} {u.split('/')[-1][:40]} {m[0]}x{m[1]}",fill='black')
-        except Exception as e: print(u,e); dr.text(((i%kol)*bw+4,(i//kol)*bh+40),str(e)[:50],fill='red')
-    vel.save(naam+'.jpg',quality=90); print(naam,len(us))
+            im=Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read())).convert('RGB'); im.thumbnail((B-6,H-6)); vel.paste(im,(px,py)); time.sleep(.15)
+        except Exception as e: print(nr,u,e); dr.text((px,py+60),str(e)[:30],fill='red')
+        dr.rectangle((px,py,px+52,py+24),fill='yellow'); dr.text((px+4,py+1),str(nr),fill='black',font=F)
+    vel.save(naam+'.jpg',quality=84); print(naam,len(o))
