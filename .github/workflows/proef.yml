@@ -1,0 +1,35 @@
+name: Proef ffmpeg
+on:
+  push:
+    branches: [proef-ffmpeg]
+jobs:
+  gewoon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ffmpeg installeren
+        run: |
+          # gewone weg; duurt die te lang (31-12-2026: 8 minuten door een trage server), dan een kant-en-klare ffmpeg via pip
+          if sudo timeout -k 5 90 sh -c 'apt-get update -qq && apt-get install -y -qq ffmpeg' && command -v ffmpeg; then exit 0; fi
+          python3 -m venv /tmp/ff && /tmp/ff/bin/pip install -q imageio-ffmpeg
+          sudo ln -sf "$(/tmp/ff/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          hash -r; ffmpeg -version | head -1
+      - name: toets
+        run: |
+          ffmpeg -version | head -1
+          ffmpeg -y -loglevel error -f lavfi -i color=red:s=1080x1920:d=3:r=30 -f lavfi -i color=blue:s=1080x1920:d=3:r=30 -f lavfi -i sine=440:d=5 -filter_complex "[0][1]xfade=transition=fade:duration=0.5:offset=2.5,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -preset veryfast -c:a aac -shortest t.mp4 && ls -la t.mp4
+  reserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ffmpeg installeren
+        run: |
+          # gewone weg; duurt die te lang (31-12-2026: 8 minuten door een trage server), dan een kant-en-klare ffmpeg via pip
+          if sudo timeout -k 5 1 sh -c 'apt-get update -qq && apt-get install -y -qq ffmpeg' && command -v ffmpeg; then exit 0; fi
+          python3 -m venv /tmp/ff && /tmp/ff/bin/pip install -q imageio-ffmpeg
+          sudo ln -sf "$(/tmp/ff/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          hash -r; ffmpeg -version | head -1
+      - name: toets
+        run: |
+          ffmpeg -version | head -1
+          ffmpeg -y -loglevel error -f lavfi -i color=red:s=1080x1920:d=3:r=30 -f lavfi -i color=blue:s=1080x1920:d=3:r=30 -f lavfi -i sine=440:d=5 -filter_complex "[0][1]xfade=transition=fade:duration=0.5:offset=2.5,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -preset veryfast -c:a aac -shortest t.mp4 && ls -la t.mp4
